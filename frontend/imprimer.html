@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impression des Détails de la Demande</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        /* Styles spécifiques à l'impression pour cette page */
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #eee; /* Texte clair pour fond noir */
+            background-color: #333; /* Fond noir */
+            -webkit-print-color-adjust: exact; /* Important pour préserver les couleurs de fond/texte si spécifié */
+            color-adjust: exact;
+        }
+
+        .print-container {
+            max-width: 800px;
+            margin: 20px auto; /* Ajout de marge autour du container */
+            padding: 20px;
+            border: 1px solid #555; /* Bordure plus visible sur fond noir */
+            box-shadow: 0 0 10px rgba(255,255,255,0.1); /* Ombre légère pour contraste */
+            background-color: #222; /* Fond légèrement plus sombre pour le container */
+        }
+
+        h1 {
+            color: #28a745; /* Vert pour le titre */
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #555; /* Ligne de séparation sous le titre */
+            padding-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        strong {
+            color: #ddd; /* Couleur pour le texte en gras */
+        }
+
+        /* Styles des boutons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #007bff; /* Bleu primaire */
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d; /* Gris secondaire */
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* Masquer le bouton d'impression et tout élément non essentiel lors de l'impression réelle */
+        @media print {
+            body {
+                color: #333 !important; /* Assurer un texte foncé à l'impression */
+                background-color: white !important; /* Fond blanc à l'impression */
+            }
+            .print-container {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                background-color: white !important;
+            }
+            h1 {
+                color: #28a745 !important;
+                border-bottom: 2px solid #eee !important;
+            }
+            strong {
+                color: #555 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-container">
+        <h1>Détails de la Demande</h1>
+        <div id="printDetailsContent">
+            </div>
+        <div class="no-print" style="text-align: center; margin-top: 30px;">
+            <button id="triggerPrintBtn" class="btn btn-primary">Lancer l'impression</button>
+            <button onclick="window.close()" class="btn btn-secondary" style="margin-left: 10px;">Fermer la fenêtre</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const printDetailsContentDiv = document.getElementById('printDetailsContent');
+            const triggerPrintBtn = document.getElementById('triggerPrintBtn');
+
+            // Fonction pour décoder les paramètres d'URL
+            function getUrlParameter(name) {
+                name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+                const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+                const results = regex.exec(location.search);
+                return results === null ? '' : decodeURIComponent(results?.[1]?.replace(/\+/g, ' ') || '');
+            }
+
+            // Récupérer les données passées via l'URL
+            const demandeDataEncoded = getUrlParameter('demande');
+
+            if (demandeDataEncoded) {
+                try {
+                    // Décoder la chaîne JSON
+                    const demande = JSON.parse(demandeDataEncoded);
+
+                    // Construire le HTML des détails à afficher
+                    printDetailsContentDiv.innerHTML = `
+                        <p><strong>ID Demande :</strong> ${demande.id_demande}</p>
+                        <p><strong>Demandeur :</strong> ${demande.nom_empl} ${demande.prenom_empl} - ${demande.employe_fonction} 
+                        </p>
+                        <p><strong>Logement ID :</strong> ${demande.id_log}</p>
+                        <p><strong>Année Const. :</strong> ${demande.annee_const}</p>
+                        <p><strong>État Logement :</strong> ${demande.logement_etat_log}</p>
+                        <p><strong>Bloc :</strong> ${demande.nom_bloc}</p>
+                        <p><strong>Type :</strong> ${demande.nom_type}</p>
+                        <p><strong>Zone :</strong> ${demande.nom_zone}</p>
+                        <p><strong>Chantier :</strong> ${demande.nom_chantier}</p>
+                        <p><strong>État Demande :</strong> ${demande.etat_demande}</p>
+                        <p><strong>Date Demande :</strong> ${new Date(demande.date_demande).toLocaleDateString()}</p>
+                    `;
+
+                    // Attacher l'événement d'impression au bouton
+                    if (triggerPrintBtn) {
+                        triggerPrintBtn.addEventListener('click', () => {
+                            window.print(); // Déclenche l'impression de cette page
+                        });
+                    }
+
+                    // Optionnel: Déclencher l'impression automatiquement après un court délai
+                    // setTimeout(() => {
+                    //     window.print();
+                    // }, 1000); // 1 seconde de délai pour que le contenu se rende bien
+
+                } catch (e) {
+                    printDetailsContentDiv.innerHTML = `<p style="color: red;">Erreur lors du chargement des détails : ${e.message}. Données reçues: ${demandeDataEncoded}</p>`;
+                    console.error("Erreur de décodage JSON des détails de la demande:", e);
+                }
+            } else {
+                printDetailsContentDiv.innerHTML = `<p style="color: orange;">Aucune donnée de demande trouvée pour l'impression.</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

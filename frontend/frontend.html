@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestion Logement - Connexion</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body >
+
+    <header class="main-header animate-fade-in">
+        <a href="#" class="logo">
+            <img src="image/logo.png" alt="Logo Gestion Forestière" class="animate-fade-in-delay">
+            Gestion de Logement
+        </a>
+        <nav>
+            <ul>
+                <li><a href="#">Accueil</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero-section">
+        <h1 class="animate-slide-up">Optimisez Votre Gestion de Logement</h1>
+        <p class="animate-slide-up animate-delay-200">Une solution complète pour gérez vos logements, vos demandes et vos équipes avec efficacité.</p>
+        <a href="#app" class="btn-primary animate-pulse">Commencer Maintenant</a>
+    </section>
+
+    <div id="app">
+        <div v-if="currentView === 'login'" class="login-panel">
+            <h2 class="header-title">Connexion</h2>
+            <form @submit.prevent="login" class="login-form">
+                <div class="form-group">
+                    <label for="username">Nom d'utilisateur :</label>
+                    <input id="username" type="text" v-model="form.nom_utilisateur" required placeholder="Votre nom d'utilisateur" autocomplete="username" class="form-input" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mot de passe :</label>
+                    <input id="password" type="password" v-model="form.mot_de_passe" required placeholder="Votre mot de passe" autocomplete="current-password" class="form-input" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Rôle :</label>
+                    <select id="role" v-model="form.role" required class="form-select">
+                        <option value="" disabled selected>-- Sélectionnez votre rôle --</option>
+                        <option value="employe">Employé ou Autres</option>
+                        <option value="responsable">Responsable</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary">Se connecter</button>
+                
+                <div class="message-area">
+                    <div class="error-message" v-if="message.error">{{ message.error }}</div>
+                    <div class="success-message" v-if="message.success">{{ message.success }}</div>
+                </div>
+            </form>
+        </div>
+
+
+        <div v-else>
+            <div class="nav-bar">
+                <span> Vous êtes connecté en tant que :  {{ userRole.charAt(0).toUpperCase() + userRole.slice(1) }}</span>
+                <div>
+                    <template v-if="userRole === 'employe'">
+                        <a href="#" @click.prevent="currentView = 'demande'">Nouvelle Demande</a>
+                        <a href="#" @click.prevent="currentView = 'mesDemandes'">Mes Demandes</a>
+                    </template>
+                    <template v-if="userRole === 'responsable'">
+                        <a href="#" @click.prevent="currentView = 'toutesDemandes'">Toutes les Demandes</a>
+                        <a href="#" @click.prevent="currentView = 'gererLogements'">Gérer Logements</a>
+                        <a href="#" @click.prevent="currentView = 'gererEmployers'">Listes des Employés</a>
+                        <a href="#" @click.prevent="currentView = 'gererFonctions'">Listes des Fonctions</a>
+                        <a href="#" @click.prevent="currentView = 'gererResponsables'">Listes des Responsables</a>
+                    </template>
+                </div>
+                <button @click="logout">Déconnexion</button>
+            </div>
+
+            <div v-if="currentView === 'demande'">
+                <h2 class="header-title">Faire une Nouvelle Demande</h2>
+                <form @submit.prevent="submitDemande" class="nouvelledemande">
+                    <label for="demandeLogementId">Logement concerné :</label>
+                    <select id="demandeLogementId" v-model="demandeForm.id_logement" required>
+                        <option value="" disabled>Sélectionnez un logement</option>
+                        <option v-for="logement in logements" :key="logement.id_log" :value="logement.id_log">
+                            ID: {{ logement.id_log }} - Année: {{ logement.annee_const }} - État: {{ logement.etat_log }} -
+                            Bloc: {{ logement.nom_bloc }} - Type: {{ logement.nom_type }} - Zone: {{ logement.nom_zone }}
+                        </option>
+                    </select>
+                    
+                    <label for="etatDemande">État initial de la demande :</label>
+                    <select id="etatDemande" v-model="demandeForm.etat_demande" required>
+                        <option value="En attente">En attente</option>
+                        <option value="En cours">En cours</option>
+                    </select>
+                    
+                    <button type="submit">Envoyer la Demande</button>
+                    <div class="error" v-if="message.error">{{ message.error }}</div>
+                    <div class="success" v-if="message.success">{{ message.success }}</div>
+                </form>
+            </div>
+
+            <div v-if="currentView === 'mesDemandes'">
+                <h2 class="header-title">Mes Demandes</h2>
+                <div v-if="loading" class="no-data">Chargement des demandes...</div>
+                <div v-else-if="mesDemandes.length === 0" class="no-data">Aucune demande trouvée.</div>
+                <table v-else>
+                    <thead>
+                        <tr>
+                            <th>ID Demande</th>
+                            <th>Date Demande</th>
+                            <th>Logement</th>
+                            <th>Bloc</th>
+                            <th>Type Logement</th>
+                            <th>Zone</th>
+                            <th>Chantier</th>
+                            <th>État Demande</th>
+                        </tr>
+                        
+                    </thead>
+                    <tbody>
+                        <tr v-for="demande in mesDemandes" :key="demande.id_demande">
+                            <td>{{ demande.id_demande }}</td>
+                            <td>{{ new Date(demande.date_demande).toLocaleDateString() }}</td>
+                            <td>ID: {{ demande.logement_id }} (Année: {{ demande.annee_const }})</td>
+                            <td>{{ demande.nom_bloc }}</td>
+                            <td>{{ demande.nom_type }}</td>
+                            <td>{{ demande.nom_zone }}</td>
+                            <td>{{ demande.nom_chantier }}</td>
+                            <td>{{ demande.etat_demande }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="error" v-if="message.error">{{ message.error }}</div>
+            </div>
+            <div v-if="currentView === 'toutesDemandes'">
+                <h2 class="header-title">Toutes les Demandes (Responsable)</h2>
+                <div v-if="loading" class="no-data">Chargement des demandes...</div>
+                <div v-else-if="toutesDemandes.length === 0" class="no-data">Aucune demande trouvée.</div>
+                <table v-else>
+                    <thead>
+                        <tr>
+                            <th>ID Demande</th>
+                            <th>Demandeur</th>
+                            <th>Logement</th>
+                            <th>Bloc</th>
+                            <th>Type Logement</th>
+                            <th>Zone</th>
+                            <th>Chantier</th>
+                            <th>État Demande</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="demande in toutesDemandes" :key="demande.id_demande">
+                            <td>{{ demande.id_demande }}</td>
+                            <td>
+                                {{ demande.nom_empl}} 
+                                <span v-if="demande.nom_empl">({{ demande.nom_empl }} {{ demande.prenom_empl }} - {{ demande.employe_fonction }})</span>
+                            </td>
+                            <td>ID: {{ demande.logement_id }} (Année: {{ demande.annee_const }})</td>
+                            <td>{{ demande.nom_bloc }}</td>
+                            <td>{{ demande.nom_type }}</td>
+                            <td>{{ demande.nom_zone }}</td>
+                            <td>{{ demande.nom_chantier }}</td>
+                            <td>
+                                <select v-model="demande.etat_demande" @change="updateDemandeStatus(demande.id_demande, demande.etat_demande)">
+                                    <option value="En attente">En attente</option>
+                                    <option value="Approuvee">Approuvée</option>
+                                    <option value="Rejetee">Rejetée</option>
+                                </select>
+                            </td>
+                            
+ 
+                            <td>
+                                <button @click="viewDemandeDetails(demande)">Voir Détails</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="error" v-if="message.error">{{ message.error }}</div>
+
+
+            </div>
+
+<div v-if="currentView === 'gererLogements'" class="content-panel dark-theme">
+    <h2 class="section-title green-accent">Gérer les Logements</h2>
+    <div class="form-section">
+        <h3 class="section-subtitle">{{ isEditingLogement ? 'Modifier le Logement' : 'Ajouter un nouveau logement' }}</h3>
+        
+        <form @submit.prevent="isEditingLogement ? updateLogement() : addLogement()" class="logement-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="anneeConst">Année de construction :</label>
+                    <input id="anneeConst" type="number" v-model="logementForm.annee_const" required min="1900" :max="new Date().getFullYear() + 5" placeholder="Ex: 2020" class="form-input" />
+                </div>
+                <div class="form-group">
+                    <label for="etatLogement">État du logement :</label>
+                    <input id="etatLogement" type="text" v-model="logementForm.etat_log" required placeholder="Ex: Neuf, Bon état" class="form-input" />
+                </div>
+                <div class="form-group">
+                    <label for="idBloc">Bloc :</label>
+                    <select id="idBloc" v-model="logementForm.id_bloc" required class="form-select">
+                        <option value="" disabled>-- Sélectionnez un bloc --</option>
+                        <option v-for="bloc in blocs" :key="bloc.id_bloc" :value="bloc.id_bloc">{{ bloc.nom_bloc }} (Catégorie: {{ bloc.categorie }})</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="idType">Type :</label>
+                    <select id="idType" v-model="logementForm.id_type" required class="form-select">
+                        <option value="" disabled>-- Sélectionnez un type --</option>
+                        <option v-for="type in types" :key="type.id_type" :value="type.id_type">{{ type.nom_type }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="idZone">Zone :</label>
+                    <select id="idZone" v-model="logementForm.id_zone" required class="form-select">
+                        <option value="" disabled>-- Sélectionnez une zone --</option>
+                        <option v-for="zone in zones" :key="zone.id_zone" :value="zone.id_zone">{{ zone.nom_zone }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="idChantier">Chantier :</label>
+                    <select id="idChantier" v-model="logementForm.id_chantier" required class="form-select">
+                        <option value="" disabled>-- Sélectionnez un chantier --</option>
+                        <option v-for="chantier in chantiers" :key="chantier.id_chantier" :value="chantier.id_chantier">{{ chantier.nom_chantier }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="nomOccupant">Matricule/ID :</label>
+                    <input id="nomOccupant" type="text" v-model="logementForm.id_occupant" placeholder="Nom de l'occupant" class="form-input" />
+                </div>
+                <div class="form-group">
+                    <label for="dateOccupation">Date d'occupation :</label>
+                    <input id="dateOccupation" type="date" v-model="logementForm.date_occupation" class="form-input" />
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary green-button">{{ isEditingLogement ? 'Mettre à jour ' : 'Ajouter Logement' }}</button>
+            
+            <button type="button" v-if="isEditingLogement" @click="resetLogementForm" class="btn-primary sapphire-button">Annuler </button>
+
+            <div class="message-area">
+                <p class="error-message" v-if="message.error">{{ message.error }}</p>
+                <p class="success-message" v-if="message.success">{{ message.success }}</p>
+            </div>
+        </form>
+    </div>
+    
+    <div class="list-section">
+        <h3 class="section-subtitle">Liste des Logements</h3>
+        <div v-if="loading" class="loading-state">Chargement des logements...</div>
+        <div v-else-if="logements.length === 0" class="empty-state">Aucun logement trouvé.</div>
+        <div v-else class="logement-cards-grid">
+
+            <div v-for="logement in logements" :key="logement.id_log" class="logement-card">
+                <h4>Logement #{{ logement.id_log }}</h4>
+                <p><strong>Année de const. :</strong> {{ logement.annee_const }}</p>
+                <p><strong>État :</strong> {{ logement.etat_log }}</p>
+                <p><strong>Bloc :</strong> {{ logement.nom_bloc }}</p>
+                <p><strong>Type :</strong> {{ logement.nom_type }}</p>
+                <p><strong>Zone :</strong> {{ logement.nom_zone }}</p>
+                <p><strong>Chantier :</strong> {{ logement.nom_chantier }}</p>
+                
+                <p>
+                    <strong>Occupant :</strong> 
+                    <span v-if="logement.id_occupant">
+                        {{ logement.prenom_empl_occupant }} {{ logement.nom_empl_occupant }} 
+                        (Matricule: {{ logement.id_occupant }}) 
+                        <span v-if="logement.date_occupation">
+                            
+                        </span>
+                    </span>
+                    <span v-else>Non Occupé</span>
+                </p>
+                <p v-if="logement.date_occupation"><strong>Date d'Occupation :</strong> {{new Date(logement.date_occupation).toLocaleDateString() }}</p>
+                <p v-else><strong>Date d'Occupation :</strong> indéfinie</p>
+                <div class="logement-actions">
+                    <button @click="openEditModal(logement)" class="action-button update">Modifier</button>
+                    <button @click="confirmDelete(logement.id_log)" class="action-button delete">Supprimer</button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+            <div v-if="currentView === 'gererEmployers'">
+                <h2 class="header-title">Gérer les Employés</h2>
+                <div v-if="loading" class="no-data">Chargement des employés...</div>
+                <div v-else-if="employers.length === 0" class="no-data">Aucun employé trouvé.</div>
+                <table v-else>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom d'utilisateur</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Téléphone</th>
+                            <th>Fonction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="employer in employers" :key="employer.id_empl">
+                            <td>{{ employer.id_empl }}</td>
+                            <td>{{ employer.nom_utilisateur }}</td>
+                            <td>{{ employer.nom_empl }}</td>
+                            <td>{{ employer.prenom_empl }}</td>
+                            <td>{{ employer.tel_empl }}</td>
+                            <td>{{ employer.nom_fonction }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div v-if="currentView === 'gererFonctions'">
+                <h2 class="header-title">Gérer les Fonctions</h2>
+                <div v-if="loading" class="no-data">Chargement des fonctions...</div>
+                <div v-else-if="fonctions.length === 0" class="no-data">Aucune fonction trouvée.</div>
+                <table v-else>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom Fonction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="fonction in fonctions" :key="fonction.id_fonction">
+                            <td>{{ fonction.id_fonction }}</td>
+                            <td>{{ fonction.nom_fonction }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div v-if="currentView === 'gererResponsables'">
+                <h2 class="header-title">Gérer les Responsables</h2>
+                <div v-if="loading" class="no-data">Chargement des responsables...</div>
+                <div v-else-if="responsables.length === 0" class="no-data">Aucun responsable trouvé.</div>
+                <table v-else>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom d'utilisateur</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="responsable in responsables" :key="responsable.id_resp">
+                            <td>{{ responsable.id_resp }}</td>
+                            <td>{{ responsable.nom_utilisateur }}</td>
+                            <td>{{ responsable.nom_resp }}</td>
+                            <td>{{ responsable.prenom_resp }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    form: {
+                        nom_utilisateur: "",
+                        mot_de_passe: "",
+                        role: "",
+                    },
+                    userRole: localStorage.getItem('userRole') || null,
+                    userId: localStorage.getItem('userId') || null,
+                    
+                    currentView: localStorage.getItem('userRole') ? (localStorage.getItem('userRole') === 'employe' ? 'mesDemandes' : 'toutesDemandes') : 'login',
+                    
+                    message: {
+                        error: "",
+                        success: ""
+                    },
+                    
+                    demandeForm: {
+                        id_logement: "",
+                        etat_demande: ""  
+                    },
+                    mesDemandes: [],
+                    toutesDemandes: [],
+                    logements: [],  
+                    blocs: [],
+                    types: [],
+                    zones: [],
+                    chantiers: [],
+                    employers: [],  
+                    fonctions: [],  
+                    responsables: [],  
+
+                    logementForm: {
+                        id_log: null,
+                        annee_const: new Date().getFullYear(),
+                        etat_log: "",
+                        id_bloc: "",
+                        id_type: "",
+                        id_zone: "",
+                        id_chantier: "",
+                        id_occupant: "null",
+                        date_occupation: ""
+                    },
+                    selectedDemande: null,
+                    loading: false,
+                    isEditingLogement: false
+                };
+            },
+            watch: {
+                userRole(newRole) {
+                    if (newRole === 'employe') {
+                        this.currentView = 'mesDemandes';
+                    } else if (newRole === 'responsable') {
+                        this.currentView = 'toutesDemandes';
+                    } else {
+                        this.currentView = 'login';
+                    }
+                },
+                currentView() {
+                    this.resetMessages();
+                    this.loadDataForCurrentView();
+                }
+            },
+            methods: {
+
+            
+    formatDate(dateString) {
+      if (!dateString) return ''; // Gérer les cas où la date est nulle ou vide
+      const options = { year: 'numeric', month: 'long', day: 'numeric' };
+      // Si vous voulez juste JJ/MM/AAAA :
+      // return new Date(dateString).toLocaleDateString('fr-FR');
+      // Si vous voulez un format plus lisible (ex: 28 juillet 2025) :
+      return new Date(dateString).toLocaleDateString('fr-FR', options);
+    },
+    // ... vos autres méthodes (openEditModal, confirmDelete, etc.)
+  
+                resetMessages() {
+                    this.message.error = "";
+                    this.message.success = "";
+                },
+                async apiCall(resource, action, method = 'GET', body = null, id = null) {
+                    this.resetMessages();
+                    this.loading = true;
+                    let url = `http://localhost/projetsgestionlog/backend/backend.php?resource=${resource}&action=${action}`;
+                    if (id) {
+                        url += `&id=${id}`;
+                    }
+
+                    try {
+                        const options = { method, headers: { 'Content-Type': 'application/json' } };
+                        options.credentials = 'include';  // Important for sending cookies/session with requests
+
+                        if (body) {
+                            options.body = JSON.stringify(body);
+                        }
+                        
+                        const response = await fetch(url, options);
+                        
+                        if (!response.ok) {
+                            const contentType = response.headers.get("content-type");
+                            if (contentType && contentType.indexOf("application/json") !== -1) {
+                                const errorData = await response.json();
+                                throw new Error(errorData.message || `Erreur HTTP: ${response.status} ${response.statusText}`);
+                            } else {
+                                const errorText = await response.text();
+                                console.error("Non-JSON API response:", errorText);  
+                                throw new Error(`Erreur HTTP: ${response.status} ${response.statusText}. Réponse inattendue du serveur.`);
+                            }
+                        }
+                        const result = await response.json();
+                        if (!result.success) {
+                            throw new Error(result.message || "Opération échouée.");
+                        }
+                        this.loading = false;
+                        return result;
+                    } catch (error) {
+                        this.loading = false;
+                        this.message.error = error.message || "Erreur de connexion au serveur.";
+                        console.error("API Call Error:", error);
+                        throw error;
+                    }
+                },
+
+                async login() {
+                    try {
+                        const result = await this.apiCall('auth', 'login', 'POST', this.form);
+                        
+                        this.message.success = result.message;
+                        this.userRole = result.role;
+                        this.userId = result.user_id;  // Assurez-vous que votre backend renvoie user_id
+                        localStorage.setItem('userRole', result.role);
+                        localStorage.setItem('userId', result.user_id);
+                        
+                        if (this.userRole === 'employe') {
+                            this.currentView = 'mesDemandes';
+                        } else if (this.userRole === 'responsable') {
+                            this.currentView = 'toutesDemandes';
+                        }
+                        this.loadDataForCurrentView();  // Charge les données appropriées après connexion
+                    } catch (error) {
+                        // Erreur déjà gérée par apiCall
+                    }
+                },
+                
+                async logout() {
+                    try {
+                        await this.apiCall('auth', 'logout', 'POST');
+                        this.userRole = null;
+                        this.userId = null;
+                        localStorage.removeItem('userRole');
+                        localStorage.removeItem('userId');
+                        this.currentView = 'login';
+                        this.message.success = "Vous êtes déconnecté.";
+                        // Réinitialiser toutes les données pour éviter l'affichage de données d'un utilisateur précédent
+                        this.mesDemandes = [];
+                        this.toutesDemandes = [];
+                        this.logements = [];
+                        this.blocs = [];
+                        this.types = [];
+                        this.zones = [];
+                        this.chantiers = [];
+                        this.employers = [];
+                        this.fonctions = [];
+                        this.responsables = [];
+                        this.resetLogementForm(); // S'assurer que le formulaire de logement est propre
+                    } catch (error) {
+                        this.message.error = "Erreur lors de la déconnexion, veuillez réessayer.";
+                        console.error("Logout error:", error);
+                    }
+                },
+
+                // Méthodes pour les Demandes (Employé)
+                async submitDemande() {
+                    if (!this.userId) {
+                        this.message.error = "Erreur: ID utilisateur non trouvé. Veuillez vous reconnecter.";
+                        return;
+                    }
+                    try {
+                        const demandeData = {
+                            id_log: this.demandeForm.id_logement,
+                            etat_demande: this.demandeForm.etat_demande,
+                            id_empl: this.userId  
+                        };
+                        await this.apiCall('demandes', 'add', 'POST', demandeData);
+                        this.message.success = "Demande envoyée avec succès !";
+                        this.demandeForm = { id_logement: "", etat_demande: "En attente" };  
+                        this.loadMesDemandes();  // Recharger les demandes de l'employé
+                    } catch (error) {  
+                        // Erreur déjà gérée
+                    }
+                },
+
+                async loadMesDemandes() {
+                    if (this.userRole === 'employe' && this.userId) {
+                        try {
+                            const result = await this.apiCall('demandes', 'liste', 'GET', null, this.userId);  
+                            this.mesDemandes = result.data;
+                        } catch (error) {  
+                            // Erreur déjà gérée
+                            this.mesDemandes = [];  // Réinitialiser en cas d'erreur
+                        }
+                    } else if (this.userRole === 'employe' && !this.userId) {
+                            this.message.error = "Impossible de charger vos demandes : ID employé manquant.";
+                    }
+                },
+
+                // Méthodes pour les Demandes (Responsable)
+                async loadToutesDemandes() {
+                    if (this.userRole === 'responsable') {
+                        try {
+                            const result = await this.apiCall('demandes', 'liste', 'GET');  
+                            this.toutesDemandes = result.data;
+                        } catch (error) {  
+                            // Erreur déjà gérée
+                            this.toutesDemandes = [];
+                        }
+                    }
+                },
+
+                async updateDemandeStatus(demandeId, newStatus) {
+                    if (this.userRole !== 'responsable') {
+                        this.message.error = "Vous n'êtes pas autorisé à modifier le statut d'une demande.";
+                        return;
+                    }
+                    try {
+                        await this.apiCall('demandes', 'update_status', 'PUT', { etat_demande: newStatus }, demandeId);
+                        this.message.success = "Statut mis à jour !";
+                        this.loadToutesDemandes();  // Recharger toutes les demandes après mise à jour
+                    } catch (error) {  
+                        // Erreur déjà gérée
+                    }
+                },
+                viewDemandeDetails(demande) {
+                    this.selectedDemande = demande;  
+                    const encodedDemande = encodeURIComponent(JSON.stringify(demande));
+                    window.open(`imprimer.html?demande=${encodedDemande}`, '_blank', 'noopener,noreferrer');
+                },  
+
+                // Méthodes pour les Logements (Responsable et Employé si besoin)
+                async loadLogements() {
+                    // Charger les logements pour les employés (pour le formulaire de demande) et les responsables (pour la gestion)
+                    if (this.userRole) {  
+                        try {
+                            const result = await this.apiCall('logements', 'liste', 'GET');
+                            this.logements = result.data;
+                        } catch (error) {
+                            console.warn("Impossible de charger les logements :", error.message);
+                            this.logements = [];  
+                        }
+                    }
+                },
+                
+                async addLogement() {
+                    console.log(this.logementForm.nom_occupant)
+                    const dateObject = new Date(this.logementForm.date_occupation)
+                    const formattedDate = dateObject.toLocaleDateString('en-CA');
+                    console.log(formattedDate)
+                    console.log(typeof(formattedDate))
+                    const logementData = {
+                        annee_const: this.logementForm.annee_const,
+                        etat_log: this.logementForm.etat_log,
+                        id_bloc: this.logementForm.id_bloc,
+                        id_type: this.logementForm.id_type,
+                        id_zone: this.logementForm.id_zone,
+                        id_chantier: this.logementForm.id_chantier,
+                        id_occupant: this.logementForm.id_occupant,
+                        date_occupation: this.logementForm.date_occupation
+                    };
+                    console.table(logementData)
+                    try {
+    
+                            await this.apiCall('logements', 'add', 'POST', logementData);
+                            
+                            this.message.success = "Logement ajouté avec succès !";
+                            this.resetLogementForm(); // Réinitialise le formulaire (id_log à null, etc.)
+                            this.loadLogements(); // Recharge la liste
+                        
+         
+                   
+                        this.message.success = "Logement ajouté avec succès !";
+                        this.message.error = null;
+                        console.log(this.logementForm.date_occupation)
+            
+                    } catch (error) {
+                        console.error('Erreur lors de l\'ajout du logement:', error);
+                        this.message.error = error.message || "Échec de l'ajout du logement."; // Affiche le message d'erreur spécifique si présent
+                        this.message.success = null;
+                    }
+                },
+
+                async updateLogement() {
+                    if (this.userRole === 'responsable' && this.logementForm.id_log) {
+                        try {
+                            const dataToSend = { ...this.logementForm };
+                            const result = await this.apiCall('logements', 'update', 'PUT', dataToSend, this.logementForm.id_log);
+                            this.message.success = result.message;
+                            this.resetLogementForm(); 
+                            this.loadLogements(); 
+                        } catch (error) {
+                            
+                        }
+                    } else {
+                        this.message.error = "Vous n'êtes pas autorisé à modifier ce logement ou l'ID est manquant.";
+                    }
+                },
+
+                async deleteLogement(id_log) {
+                    if (this.userRole === 'responsable') {
+                        try {
+                            await this.apiCall('logements', 'delete', 'DELETE', null, id_log);
+                            this.message.success = "Logement supprimé avec succès !";
+                            this.loadLogements();
+                        } catch (error) {
+                            
+                        }
+                    } else {
+                        this.message.error = "Vous n'êtes pas autorisé à supprimer un logement.";
+                    }
+                },
+
+                confirmDelete(id_log) {
+                    if (confirm("Êtes-vous sûr de vouloir supprimer ce logement ? Cette action est irréversible.")) {
+                        this.deleteLogement(id_log);
+                    }
+                },
+
+
+                openEditModal(logement) {
+                    console.log("DEBUG 1: Logement original reçu par openEditModal:", logement); // <--- REGARDEZ ICI
+                    this.isEditingLogement = true;
+                    this.logementForm = { ...logement }; 
+            
+                    this.logementForm.id_occupant = logement.id_occupant || null; 
+            
+                    if (this.logementForm.date_occupation) {
+                        this.logementForm.date_occupation = new Date(this.logementForm.date_occupation).toISOString().split('T')[0];
+                    } else {
+                        this.logementForm.date_occupation = ''; 
+                    }
+                    console.log("DEBUG 2: logementForm après initialisation/formatage:", this.logementForm); // <--- REGARDEZ ICI
+                    this.originalLogementData = { ...this.logementForm }; 
+                },
+                resetLogementForm() {
+                    this.isEditingLogement = false;
+                    this.logementForm = {
+                        id_log: null,
+                        annee_const: new Date().getFullYear(),
+                        etat_log: "",
+                        id_bloc: "",
+                        id_type: "",
+                        id_zone: "",
+                        id_chantier: "",
+                        nom_occupant: "",
+                        id_occupant:"null",
+                        date_occupation: ""
+                    };
+                },
+
+                // Méthodes pour charger les listes de référence
+                async loadBlocs() {
+                    try {
+                        const result = await this.apiCall('blocs', 'liste', 'GET');
+                        this.blocs = result.data;
+                    } catch (error) {
+                        console.warn("Impossible de charger les blocs :", error.message);
+                        this.blocs = [];
+                    }
+                },
+
+                async loadTypes() {
+                    try {
+                        const result = await this.apiCall('types', 'liste', 'GET');
+                        this.types = result.data;
+                    } catch (error) {
+                        console.warn("Impossible de charger les types :", error.message);
+                        this.types = [];
+                    }
+                },
+
+                async loadZones() {
+                    try {
+                        const result = await this.apiCall('zones', 'liste', 'GET');
+                        this.zones = result.data;
+                    } catch (error) {
+                        console.warn("Impossible de charger les zones :", error.message);
+                        this.zones = [];
+                    }
+                },
+
+                async loadChantiers() {
+                    try {
+                        const result = await this.apiCall('chantiers', 'liste', 'GET');
+                        this.chantiers = result.data;
+                    } catch (error) {
+                        console.warn("Impossible de charger les chantiers :", error.message);
+                        this.chantiers = [];
+                    }
+                },
+
+                async loadEmployers() {
+                    if (this.userRole === 'responsable') {
+                        try {
+                            const result = await this.apiCall('employes', 'liste', 'GET'); // Assuming 'employes' is your resource
+                            this.employers = result.data;
+                        } catch (error) {
+                            console.warn("Impossible de charger les employés :", error.message);
+                            this.employers = [];
+                        }
+                    }
+                },
+
+                async loadFonctions() {
+                    if (this.userRole === 'responsable') {
+                        try {
+                            const result = await this.apiCall('fonctions', 'liste', 'GET'); // Assuming 'fonctions' is your resource
+                            this.fonctions = result.data;
+                        } catch (error) {
+                            console.warn("Impossible de charger les fonctions :", error.message);
+                            this.fonctions = [];
+                        }
+                    }
+                },
+
+                async loadResponsables() {
+                    if (this.userRole === 'responsable') {
+                        try {
+                            const result = await this.apiCall('responsables', 'liste', 'GET'); // Assuming 'responsables' is your resource
+                            this.responsables = result.data;
+                        } catch (error) {
+                            console.warn("Impossible de charger les responsables :", error.message);
+                            this.responsables = [];
+                        }
+                    }
+                },
+
+                async loadDataForCurrentView() {
+                    if (this.userRole === 'employe') {
+                        if (this.currentView === 'mesDemandes') {
+                            await this.loadMesDemandes();
+                        }
+                        if (this.currentView === 'demande') {
+                            await this.loadLogements(); // Logements nécessaires pour la nouvelle demande
+                        }
+                    } else if (this.userRole === 'responsable') {
+                        if (this.currentView === 'toutesDemandes') {
+                            await this.loadToutesDemandes();
+                        } else if (this.currentView === 'gererLogements') {
+                            await Promise.all([
+                                this.loadLogements(),
+                                this.loadBlocs(),
+                                this.loadTypes(),
+                                this.loadZones(),
+                                this.loadChantiers()
+                            ]);
+                        } else if (this.currentView === 'gererEmployers') {
+                            await this.loadEmployers();
+                        } else if (this.currentView === 'gererFonctions') {
+                            await this.loadFonctions();
+                        } else if (this.currentView === 'gererResponsables') {
+                            await this.loadResponsables();
+                        }
+                    }
+                }
+            },
+            mounted() {
+                // Initial load based on stored role (if any)
+                this.loadDataForCurrentView();
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>

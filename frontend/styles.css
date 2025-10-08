@@ -1,0 +1,504 @@
+/* Variables pour les couleurs pour faciliter les modifications */
+:root {
+    --color-dark: #1a1a1a; /* Noir très foncé pour le fond principal */
+    --color-dark-panel: #2c2c2c; /* Gris foncé pour les panneaux/cartes */
+    --color-text-light: #f5f5f5; /* Texte clair sur fond foncé */
+    --color-text-dark: #333; /* Texte foncé sur fond clair (si utilisé) */
+    --color-green-primary: #4CAF50; /* Vert principal, lumineux */
+    --color-green-dark: #388E3C; /* Vert plus foncé pour le hover */
+    --color-accent-light: #8bc34a; /* Vert clair pour les accents subtils */
+    --color-error: #ef5350; /* Rouge pour les erreurs */
+    --color-success: #66bb6a; /* Vert pour les succès */
+    --color-border: #444; /* Bordures foncées */
+    --color-info: #2196F3; /* Bleu pour les informations */
+    --color-warning: #ff9800; /* Orange pour les avertissements */
+}
+
+body {
+    background-image: url('image/forest.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    font-family: 'Inter', 'Arial', sans-serif; /* Une police moderne */
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-dark); /* Fond principal très foncé */
+    color: var(--color-text-light); /* Couleur de texte par défaut */
+    line-height: 1.6;
+    min-height: 100vh; /* S'assure que le body prend au moins toute la hauteur de la fenêtre */
+    display: flex;
+    flex-direction: column; /* Pour positionner le footer en bas */
+}
+
+/* Header et Navigation */
+.main-header {
+    background-color: rgba(26, 26, 26, 0.95); /* Noir semi-transparent */
+    color: var(--color-text-light);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+.main-header .logo {
+    display: flex;
+    align-items: center;
+    font-size: 1.8em;
+    font-weight: bold;
+    color: var(--color-green-primary); /* Logo en vert accent */
+    text-decoration: none;
+}
+
+.main-header .logo img {
+    height: 40px;
+    margin-right: 10px;
+    filter: brightness(1.2); /* Rendre le logo plus visible sur le fond sombre */
+}
+
+.main-header nav ul {
+    list-style: none;
+    margin-right: 50px;
+    padding: 0;
+    display: flex;
+}
+
+.main-header nav li {
+    margin-left: 25px;
+}
+
+.main-header nav a {
+    color: var(--color-text-light);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1.1em;
+    padding: 5px 0;
+    transition: color 0.3s ease, border-bottom 0.3s ease;
+}
+
+.main-header nav a:hover {
+    color: var(--color-green-primary);
+    border-bottom: 2px solid var(--color-green-primary);
+}
+
+.hero-section {
+    padding-top: 120px; /* Espace pour le header fixe */
+    text-align: center;
+    color: var(--color-text-light);
+    text-shadow: 0px 0px 8px rgba(0, 0, 0, 0.7); /* Ombre plus douce */
+    padding-bottom: 80px;
+    flex-grow: 1; /* Permet à la section de prendre l'espace disponible */
+}
+
+.hero-section h1 {
+    font-size: 3.8em;
+    margin-bottom: 20px;
+    color: var(--color-green-primary); /* Titre principal en vert */
+}
+
+.hero-section p {
+    font-size: 1.5em;
+    margin-bottom: 40px;
+}
+
+.btn-primary {
+    display: inline-block;
+    background-color: var(--color-green-primary);
+    color: var(--color-text-light);
+    padding: 15px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 1.2em;
+    font-weight: bold;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    border: none; /* S'assurer qu'il n'y a pas de bordure par défaut */
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-green-dark);
+    transform: translateY(-3px);
+}
+
+/* Conteneur principal de l'application (le bloc #app) */
+#app {
+    padding: 50px; /* Ajout d'un padding général pour l'application */
+    flex-grow: 1; /* Permet à l'application de prendre l'espace disponible */
+}
+
+/* Conteneur pour les différentes vues (login, demandes, logements) */
+.content-panel {
+    background-color: var(--color-dark-panel); /* Fond gris foncé pour les panneaux */
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.4); /* Ombre plus prononcée pour la profondeur */
+    padding: 40px;
+    margin: 30px auto;
+    max-width: 960px; /* Légèrement plus large */
+    border: 1px solid var(--color-border); /* Bordure subtile */
+}
+
+.header-title, .section-title {
+    color: var(--color-green-primary); /* Titres en vert */
+    text-align: center;
+    margin-bottom: 35px;
+    font-size: 2.5em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.section-subtitle {
+    color: var(--color-text-light); /* Sous-titres plus clairs */
+    font-size: 1.8em;
+    margin-bottom: 25px;
+    border-bottom: 2px solid var(--color-green-primary); /* Ligne verte */
+    padding-bottom: 10px;
+    text-align: left;
+    font-weight: 600;
+}
+
+/* Formulaires */
+form {
+    padding: 25px;
+    background-color: var(--color-dark); /* Fond noir pour les formulaires */
+    border-radius: 10px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2); /* Ombre intérieure */
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--color-accent-light); /* Labels en vert clair */
+    font-size: 1.1em;
+}
+
+.form-input,
+.form-select,
+.form-textarea { /* Added textarea */
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background-color: #333; /* Champs de saisie plus foncés */
+    color: var(--color-text-light);
+    font-size: 1.1em;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    box-sizing: border-box; /* Inclure le padding et la bordure dans la largeur */
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder,
+.form-select option[value=""][disabled] {
+    color: #888;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    border-color: var(--color-green-primary);
+    box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.3); /* Lueur verte au focus */
+    outline: none;
+}
+
+.green-button {
+    background-color: var(--color-green-primary);
+    color: var(--color-text-light);
+    border-radius: 8px; /* Bords légèrement moins arrondis pour les boutons de formulaire */
+    padding: 12px 25px;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.green-button:hover {
+    background-color: var(--color-green-dark);
+    transform: translateY(-2px);
+}
+
+.sapphire-button {
+    background-color: #2E86C1; /* Un bleu saphir vif */
+    color: var(--color-text-light); /* Texte blanc ou clair */
+    border-radius: 8px; /* Bords légèrement moins arrondis pour les boutons de formulaire */
+    border: none; /* Assurez-vous qu'il n'y a pas de bordure par défaut */
+    padding: 10px 20px; /* Ajoutez un peu de padding pour le rendre agréable */
+    cursor: pointer; /* Indique que le bouton est cliquable */
+    transition: background-color 0.3s ease; /* Transition douce au survol */
+    margin-left: 10px; /* Adjusted margin */
+}
+
+.sapphire-button:hover {
+    background-color: #1A5276; /* Un bleu plus foncé au survol */
+}
+
+.message-area {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.error-message {
+    color: var(--color-error);
+    background-color: rgba(239, 83, 80, 0.1);
+    border: 1px solid var(--color-error);
+    padding: 12px;
+    border-radius: 6px;
+    margin-top: 15px;
+    font-weight: 500;
+}
+
+.success-message {
+    color: var(--color-success);
+    background-color: rgba(102, 187, 106, 0.1);
+    border: 1px solid var(--color-success);
+    padding: 12px;
+    border-radius: 6px;
+    margin-top: 15px;
+    font-weight: 500;
+}
+
+/* Styles pour les tableaux */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: #3a3a3a; /* Fond légèrement plus clair pour le tableau */
+    border-radius: 8px;
+    overflow: hidden; /* Pour que border-radius s'applique aux coins */
+}
+
+.data-table th,
+.data-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.data-table th {
+    background-color: var(--color-green-dark); /* En-têtes de tableau en vert foncé */
+    color: var(--color-text-light);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.9em;
+    letter-spacing: 0.5px;
+}
+
+.data-table tr:nth-child(even) {
+    background-color: #303030; /* Lignes paires légèrement plus sombres */
+}
+
+.data-table tr:hover {
+    background-color: #444; /* Surbrillance au survol */
+}
+
+/* Boutons d'action dans les tableaux */
+.action-buttons button {
+    margin-right: 8px;
+    padding: 8px 15px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s ease;
+}
+
+.action-buttons .btn-edit {
+    background-color: var(--color-info);
+    color: var(--color-text-light);
+}
+
+.action-buttons .btn-edit:hover {
+    background-color: #1976D2;
+}
+
+.action-buttons .btn-delete {
+    background-color: var(--color-error);
+    color: var(--color-text-light);
+}
+
+.action-buttons .btn-delete:hover {
+    background-color: #D32F2F;
+}
+
+.action-buttons .btn-view {
+    background-color: #FFC107; /* Jaune/Orange pour "voir" */
+    color: var(--color-text-dark); /* Texte sombre sur le jaune */
+}
+
+.action-buttons .btn-view:hover {
+    background-color: #FFA000;
+}
+
+.action-buttons .btn-approve {
+    background-color: var(--color-success);
+    color: var(--color-text-light);
+}
+
+.action-buttons .btn-approve:hover {
+    background-color: #388E3C;
+}
+
+.action-buttons .btn-reject {
+    background-color: var(--color-error);
+    color: var(--color-text-light);
+}
+
+.action-buttons .btn-reject:hover {
+    background-color: #D32F2F;
+}
+
+/* Loader */
+.loading-spinner {
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top: 4px solid var(--color-green-primary);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Footer */
+footer {
+    background-color: var(--color-dark-panel);
+    color: var(--color-text-light);
+    text-align: center;
+    padding: 20px;
+    margin-top: auto; /* Pousse le footer vers le bas */
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+    border-top: 1px solid var(--color-border);
+}
+
+/* Modal (si vous en implémentez un) */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-content {
+    background-color: var(--color-dark-panel);
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.6);
+    max-width: 600px;
+    width: 90%;
+    position: relative;
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    color: var(--color-text-light);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.modal-close-btn:hover {
+    color: var(--color-error);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .main-header {
+        flex-direction: column;
+        padding: 10px 15px;
+    }
+
+    .main-header nav ul {
+        margin-top: 15px;
+        margin-right: 0;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .main-header nav li {
+        margin: 5px 10px;
+    }
+
+    .hero-section h1 {
+        font-size: 2.5em;
+    }
+
+    .hero-section p {
+        font-size: 1.2em;
+    }
+
+    .content-panel {
+        padding: 20px;
+        margin: 20px auto;
+    }
+
+    .section-title {
+        font-size: 2em;
+    }
+
+    .section-subtitle {
+        font-size: 1.5em;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 10px;
+        font-size: 0.9em;
+    }
+
+    .action-buttons button {
+        padding: 6px 10px;
+        font-size: 0.8em;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-header .logo {
+        font-size: 1.5em;
+    }
+
+    .main-header nav a {
+        font-size: 0.9em;
+    }
+
+    .btn-primary {
+        padding: 12px 20px;
+        font-size: 1em;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        padding: 10px 12px;
+        font-size: 1em;
+    }
+
+    .green-button, .sapphire-button {
+        padding: 10px 20px;
+        font-size: 1em;
+    }
+}
